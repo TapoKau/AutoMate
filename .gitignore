@@ -1,0 +1,36 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and configuration
+.env
+.env.*
+!.env.example
+
+# Confidential financial documents
+data/
+uploads/
+*.pdf
+*.xlsx
+*.xls
+*.csv
+*.db
+*.sqlite3
+
+# Application logs
+logs/
+*.log
+
+# Frontend
+node_modules/
+dist/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
