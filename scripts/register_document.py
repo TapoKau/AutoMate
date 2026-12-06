@@ -1,66 +1,28 @@
-from backend.app.db.client import get_supabase
+﻿import argparse
+import json
 
-from backend.app.security.file_integrity import (
-    generate_file_hash,
-)
-
-from backend.app.services.document_validator import (
-    validate_pdf,
-)
-
-from backend.app.services.pdf_extractor import (
-    extract_pdf_text,
-)
-
-from backend.app.services.document_classifier import (
-    classify_document,
+from backend.app.services.document_registration import (
+    register_document,
 )
 
 def main():
 
-    file_path = "data/sample/sample_invoice_001.pdf"
-
-    metadata = validate_pdf(file_path)
-
-    fingerprint = generate_file_hash(file_path)
-
-    extracted_text = extract_pdf_text(file_path)
-
-    document_type = classify_document(
-        extracted_text
+    parser = argparse.ArgumentParser(
+        description="AutoMate document registration"
     )
 
-    database = get_supabase()
-
-    existing = (
-        database.table("documents")
-        .select("id")
-        .eq("sha256_hash", fingerprint)
-        .limit(1)
-        .execute()
+    parser.add_argument(
+        "file_path",
+        nargs="?",
+        default="data/sample/sample_invoice_001.pdf",
+        help="Path to the PDF document",
     )
 
-    if existing.data:
-        print("Duplicate document detected")
-        return
+    args = parser.parse_args()
 
-    record = {
-        "filename": metadata["filename"],
-        "document_type": document_type.value,
-        "sha256_hash": fingerprint,
-        "file_size": metadata["file_size"],
-        "page_count": metadata["page_count"],
-        "status": "received",
-    }
+    result = register_document(args.file_path)
 
-    result = (
-        database.table("documents")
-        .insert(record)
-        .execute()
-    )
-
-    print("Document registered successfully")
-    print(result.data)
+    print(json.dumps(result, indent=4))
 
 if __name__ == "__main__":
     main()
