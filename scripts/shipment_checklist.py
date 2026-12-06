@@ -1,5 +1,6 @@
 ﻿import argparse
 
+from backend.app.services.checklist_export import export_shipment_checklist
 from backend.app.db.client import get_supabase
 from backend.app.services.document_classifier import DocumentType
 from backend.app.services.shipment_checklist import build_shipment_checklist
@@ -20,6 +21,8 @@ def main():
         default=DEFAULT_EXPECTED,
         help="Document types required for this shipment.",
     )
+
+    parser.add_argument("--excel", metavar="FILE.xlsx", help="Save the checklist to Excel")
     args = parser.parse_args()
     reference = args.shipment_reference.strip()
     if not reference:
@@ -48,12 +51,18 @@ def main():
             })
         offset += len(rows)
 
-    checklist = build_shipment_checklist(reference, args.expected, documents)
+        checklist = build_shipment_checklist(reference, args.expected, documents)
     print(f"{reference}: {checklist['received_count']} of {checklist['expected_count']} received")
+
     if not documents:
         print("  No documents are linked to this reference. Check the spelling.")
+
     for item in checklist["documents"]:
         print(f"  {item['document_type']}: {item['status']}")
+
+    if args.excel:
+        path = export_shipment_checklist(checklist, args.excel)
+        print(f"Excel checklist saved to {path}")
 
 
 if __name__ == "__main__":
