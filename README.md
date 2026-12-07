@@ -49,6 +49,8 @@ python -m pytest -q
 
 ## References
 
+IBM Cloud Education Team (2024). What is workflow automation? [online] Ibm.com. Available at: https://www.ibm.com/think/topics/workflow-automation [Accessed 7 Dec. 2026].
+
 Python Software Foundation (n.d.) *hashlib: Secure hashes and message digests*. [Python documentation](https://docs.python.org/3/library/hashlib.html).
 
 PyMuPDF (n.d.) *Text*. [PyMuPDF documentation](https://pymupdf.readthedocs.io/en/latest/recipes-text.html).
