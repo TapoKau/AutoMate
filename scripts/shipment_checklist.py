@@ -61,7 +61,7 @@ def main():
             })
         offset += len(rows)
 
-        checklist = build_shipment_checklist(reference, expected_types, documents)
+    checklist = build_shipment_checklist(reference, expected_types, documents)
     print(f"{reference}: {checklist['received_count']} of {checklist['expected_count']} received")
 
     if not documents:
