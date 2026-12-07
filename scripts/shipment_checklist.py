@@ -18,7 +18,7 @@ def main():
         "--expected",
         nargs="+",
         choices=[kind.value for kind in DocumentType if kind != DocumentType.UNKNOWN],
-        default=DEFAULT_EXPECTED,
+        default=None,
         help="Document types required for this shipment.",
     )
 
@@ -29,6 +29,16 @@ def main():
         parser.error("Enter a shipment reference.")
 
     database = get_supabase()
+    expected_types = args.expected
+    if expected_types is None:
+        saved = (
+            database.table("shipment_requirements")
+            .select("expected_types")
+            .eq("shipment_reference", reference)
+            .limit(1)
+            .execute()
+        )
+        expected_types = saved.data[0]["expected_types"] if saved.data else DEFAULT_EXPECTED
     documents = []
     offset = 0
     while True:
@@ -51,7 +61,7 @@ def main():
             })
         offset += len(rows)
 
-        checklist = build_shipment_checklist(reference, args.expected, documents)
+        checklist = build_shipment_checklist(reference, expected_types, documents)
     print(f"{reference}: {checklist['received_count']} of {checklist['expected_count']} received")
 
     if not documents:
